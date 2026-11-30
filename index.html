@@ -287,6 +287,8 @@ const CONFIG = {
   sekolah: "SD MUHAMMADIYAH AL MUJAHIDIN WONOSARI",
   alamat: "Wonosari, Gunungkidul, Daerah Istimewa Yogyakarta",
   kota: "Wonosari",
+  koordinator: "Rosian Syuja' Santoso, S.Pd",
+  kepsek: "Joko Kiswanto, S.Pd.I., M.Pd",
   API_URL: "https://script.google.com/macros/s/AKfycbyrxE5I7Y9nZEnRdI7WGAOt3PzqKrdKuYlx2SSi7_R3NY11W0nrFV4kPbbKPAO5q3Gmbg/exec"
 };
 const PASS_HASH = "6f4a58d474db5f127fecfecc25df4b133d61c4872a733ccf1ff2c29cf7f98cd3"; // hanya dipakai bila API_URL kosong (mode lokal)
@@ -646,12 +648,13 @@ function partTable(p,rec){
   if(!d) return `<div><div style="font-weight:bold;font-size:12px;margin-bottom:3px">${title}</div><div style="border:1px dashed #888;padding:16px;text-align:center;font-size:11px;color:#666">Belum dinilai</div></div>`;
   const m=metrik(p,d.kode), set=new Set(d.kode);
   const rows=dl(p,rec.kelas).map((x,i)=>`<tr><td style="${tdS}">${cap(x[1])}</td><td style="${tdS};text-align:center;white-space:nowrap;${set.has(i)?"background:#ffe4d6;font-weight:bold;color:#b45309":"color:#166534"}">${set.has(i)?"Perlu bimbingan":"Baik"}</td></tr>`).join("");
-  return `<div><div style="font-weight:bold;font-size:12px">${title} - ${m.pred} (${m.persen}%)</div><div style="font-size:10px;margin-bottom:3px">Penguji: ${esc(d.penguji)} | ${fmtTgl(d.tgl)}</div>
+  return `<div><div style="font-weight:bold;font-size:12px">${title} - ${m.pred} (${m.persen}%)</div><div style="font-size:10px;margin-bottom:3px">Tanggal: ${fmtTgl(d.tgl)}</div>
     <table style="width:100%;border-collapse:collapse"><thead><tr style="background:#dcefe2"><th style="${tdS}">Aspek yang dinilai</th><th style="${tdS}">Capaian</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function certHTML(rec){
   const o=overall(rec), tg=["W","S"].filter(p=>rec[p]).map(p=>rec[p].tgl).sort().pop()||today();
-  const ttd=p=>`<div style="text-align:center;width:44%">Penguji ${NAMA[p]}<br><br><br><br><b><u>${rec[p]?esc(rec[p].penguji):"..............................."}</u></b></div>`;
+  const wali=(rec.S&&rec.S.penguji)||"";
+  const ttd=(jab,nama)=>`<div style="text-align:center;width:32%">${jab}<br><br><br><br><b><u>${nama?esc(nama):"..............................."}</u></b></div>`;
   return `<div style="border:3px double #166534;padding:14px 18px">
     <div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid #166534;padding-bottom:8px">
       <img src="${LOGO}" style="width:74px;height:74px;object-fit:contain" alt="Logo">
@@ -679,7 +682,7 @@ function certHTML(rec){
     </div>
     <div style="font-size:9.5px;margin-top:6px;color:#444">Kriteria predikat: Sangat Menguasai ≥ 90% | Menguasai 75-89% | Cukup 60-74% | Perlu Bimbingan &lt; 60% (persentase aspek yang dinilai baik).</div>
     <div style="margin-top:12px;font-size:12px;text-align:right">${CONFIG.kota}, ${fmtTgl(tg)}</div>
-    <div style="display:flex;justify-content:space-between;margin-top:2px;font-size:12px">${ttd("W")}${ttd("S")}</div>
+    <div style="display:flex;justify-content:space-between;margin-top:2px;font-size:12px">${ttd("Koordinator Ibadah",CONFIG.koordinator)}${ttd("Wali Kelas",wali)}${ttd("Kepala Sekolah",CONFIG.kepsek)}</div>
   </div>`;
 }
 function cetakFrom(rec){ $("cert").innerHTML=certHTML(rec); setTimeout(()=>window.print(),150); }
@@ -780,7 +783,7 @@ function cetakGrafik(){
         <div style="font-size:11px">${CONFIG.alamat}</div></div><div style="width:64px"></div></div>
     <div style="text-align:center;font-size:15px;font-weight:bold;margin-bottom:8px">LAPORAN GRAFIK HASIL PENILAIAN PRAKTIK IBADAH &amp; WUDHU ISMUBA</div>
     ${grafikHTML()}
-    <div style="font-size:11px;text-align:right;margin-top:8px">${CONFIG.kota}, ${fmtTgl(today())}<br>Dicetak oleh: ${esc(SESSION.name)}</div></div>`;
+    <div style="font-size:11px;text-align:right;margin-top:8px">${CONFIG.kota}, ${fmtTgl(today())}</div></div>`;
   setTimeout(()=>window.print(),150);
 }
 initGrafikFilter();
