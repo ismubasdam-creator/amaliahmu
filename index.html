@@ -166,11 +166,13 @@
     <h2 class="font-bold text-emerald-900 mb-3">Rekap Hasil Penilaian per Kelas</h2>
     <div class="flex flex-wrap gap-2 items-end">
       <label class="text-sm">Kelas
-        <select id="fKelas" onchange="renderRekap()" class="mt-1 block rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2"></select></label>
+        <select id="fKelas" onchange="renderRekap();isiWali()" class="mt-1 block rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2"></select></label>
       <button onclick="exportXlsx()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">📗 Unduh Excel</button>
       <button onclick="exportPdf()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">📕 Unduh PDF</button>
       <label class="text-sm">Tanggal pada lembar cetak
         <input id="fTglCetak" type="date" value="2026-12-18" class="mt-1 block rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2"></label>
+      <label class="text-sm">Nama Wali Kelas (tanda tangan)
+        <input id="fWali" type="text" disabled placeholder="Pilih kelas dulu" oninput="simpanWali()" class="mt-1 block w-64 rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2"></label>
       <button onclick="cetakKelas()" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600">🖨 Cetak Lembar Evaluasi 1 Kelas</button>
     </div>
     <p id="srcNote" class="text-xs text-emerald-800/70 mt-2"></p>
@@ -492,7 +494,7 @@ function showTab(t){
   });
   $("bar").classList.toggle("hidden",t!=="n");
   $("barB").classList.toggle("hidden",t!=="b");
-  if(t==="r"){ renderRekap(); syncAll(); }
+  if(t==="r"){ isiWali(); renderRekap(); syncAll(); }
   if(t==="g"){ renderGrafik(); syncAll(); }
   if(t==="b"){ bInit(); syncAll(); }
   window.scrollTo(0,0);
@@ -647,6 +649,9 @@ function exportPdf(){
 }
 /* ============ LEMBAR HASIL EVALUASI (CETAK) ============ */
 const tglCetak = () => { const e=$("fTglCetak"); return (e&&e.value)||"2026-12-18"; };
+  function waliOf(k){ return ls.get("amaliahmu_wali|"+k) || (SESSION?SESSION.name:""); }
+function isiWali(){ const k=$("fKelas").value; $("fWali").value=k?waliOf(k):""; $("fWali").disabled=!k; }
+function simpanWali(){ const k=$("fKelas").value; if(k) ls.set("amaliahmu_wali|"+k,$("fWali").value.trim()); }
   function partTable(p,rec){
   const d=rec[p], title=NAMA[p], tdS="border:1px solid #444;padding:2px 5px;font-size:10.5px";
   if(!d) return `<div><div style="font-weight:bold;font-size:12px;margin-bottom:3px">${title}</div><div style="border:1px dashed #888;padding:16px;text-align:center;font-size:11px;color:#666">Belum dinilai</div></div>`;
@@ -657,7 +662,7 @@ const tglCetak = () => { const e=$("fTglCetak"); return (e&&e.value)||"2026-12-1
 }
 function certHTML(rec){
   const o=overall(rec), tg=tglCetak();
-  const wali=(rec.S&&rec.S.penguji)||"";
+  const wali=waliOf(rec.kelas);
   const ttd=(jab,nama)=>`<div style="text-align:center;width:32%">${jab}<br><br><br><br><b><u>${nama?esc(nama):"..............................."}</u></b></div>`;
   return `<div style="border:3px double #166534;padding:14px 18px">
     <div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid #166534;padding-bottom:8px">
