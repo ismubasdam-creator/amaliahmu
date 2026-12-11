@@ -286,6 +286,7 @@
 
 <div id="cert"></div>
 <script src="siswa.js"></script>
+  <script src="ttd.js"></script>
 <script>
 /* ============ PENGATURAN ============ */
 const CONFIG = {
@@ -663,7 +664,7 @@ function simpanWali(){ const k=$("fKelas").value; if(k) ls.set("amaliahmu_wali|"
 function certHTML(rec){
   const o=overall(rec), tg=tglCetak();
   const wali=waliOf(rec.kelas);
-  const ttd=(jab,nama)=>`<div style="text-align:center;width:32%">${jab}<br><br><br><br><b><u>${nama?esc(nama):"..............................."}</u></b></div>`;
+  const ttd=(jab,nama,img)=>`<div style="text-align:center;width:32%">${jab}<div style="height:19mm;display:flex;align-items:flex-end;justify-content:center">${img?`<img src="${img.src}" style="${img.css}" alt="">`:""}</div><b><u>${nama?esc(nama):"..............................."}</u></b></div>`;
   return `<div style="border:3px double #166534;padding:14px 18px">
     <div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid #166534;padding-bottom:8px">
       <img src="${LOGO}" style="width:74px;height:74px;object-fit:contain" alt="Logo">
@@ -690,7 +691,7 @@ function certHTML(rec){
     </div>
     <div style="font-size:9.5px;margin-top:6px;color:#444">Kriteria predikat: Sangat Menguasai ≥ 90% | Menguasai 75-89% | Cukup 60-74% | Perlu Bimbingan &lt; 60% (persentase aspek yang dinilai baik).</div>
     <div style="margin-top:12px;font-size:12px;text-align:right">${CONFIG.kota}, ${fmtTgl(tg)}</div>
-    <div style="display:flex;justify-content:space-between;margin-top:2px;font-size:12px">${ttd("Koordinator Ibadah",CONFIG.koordinator)}${ttd("Wali Kelas",wali)}${ttd("Kepala Sekolah",CONFIG.kepsek)}</div>
+    <div style="display:flex;justify-content:space-between;margin-top:2px;font-size:12px">${ttd("Koordinator Ibadah",CONFIG.koordinator,(window.TTD||{}).koordinator)}${ttd("Wali Kelas",wali)}${ttd("Kepala Sekolah",CONFIG.kepsek,(window.TTD||{}).kepsek)}</div>
   </div>`;
 }
 function cetakFrom(rec){ $("cert").innerHTML=certHTML(rec); setTimeout(()=>window.print(),150); }
