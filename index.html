@@ -174,6 +174,7 @@
       <label class="text-sm">Nama Wali Kelas (tanda tangan)
         <input id="fWali" type="text" disabled placeholder="Pilih kelas dulu" oninput="simpanWali()" class="mt-1 block w-64 rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2"></label>
       <button onclick="cetakKelas()" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600">🖨 Cetak Lembar Evaluasi 1 Kelas</button>
+      <button onclick="cetakLeger()" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600">📋 Cetak Leger Nilai Kelas</button>
     </div>
     <p id="srcNote" class="text-xs text-emerald-800/70 mt-2"></p>
   </section>
@@ -295,6 +296,8 @@ const CONFIG = {
   kota: "Wonosari",
   koordinator: "Rosian Syuja' Santoso, S.Pd",
   kepsek: "Joko Kiswanto, S.Pd.I., M.Pd",
+  periode: "Semester Ganjil Tahun Pelajaran 2026/2027",
+  tagBerkas: "Smt1_2026-2027",
   API_URL: "https://script.google.com/macros/s/AKfycbyrxE5I7Y9nZEnRdI7WGAOt3PzqKrdKuYlx2SSi7_R3NY11W0nrFV4kPbbKPAO5q3Gmbg/exec"
 };
 const PASS_HASH = "6f4a58d474db5f127fecfecc25df4b133d61c4872a733ccf1ff2c29cf7f98cd3"; // hanya dipakai bila API_URL kosong (mode lokal)
@@ -698,11 +701,54 @@ function cetakFrom(rec){ $("cert").innerHTML=certHTML(rec); setTimeout(()=>windo
 function cetakForm(){ if(valid()) cetakFrom(currentRec()); }
 function cetakKey(k){ const r=DB.find(x=>x.key===k); if(r) cetakFrom(r); }
   function cetakKelas(){
+    function namaBerkas(t){
+  const asli=document.title;
+  document.title=(t+"_"+(CONFIG.tagBerkas||"")).replace(/[^\w\-]+/g,"_");
+  addEventListener("afterprint",()=>{ document.title=asli; },{once:true});
+}
+function ttdHTML(wali){
+  const T=window.TTD||{};
+  const b=(jab,nama,img)=>`<div style="text-align:center;width:32%">${jab}<div style="height:19mm;display:flex;align-items:flex-end;justify-content:center">${img?`<img src="${img.src}" style="${img.css}" alt="">`:""}</div><b><u>${nama?esc(nama):"..............................."}</u></b></div>`;
+  return `<div style="display:flex;justify-content:space-between;margin-top:2px;font-size:12px">${b("Koordinator Ibadah",CONFIG.koordinator,T.koordinator)}${b("Wali Kelas",wali)}${b("Kepala Sekolah",CONFIG.kepsek,T.kepsek)}</div>`;
+}
+function cetakLeger(){
+  const k=$("fKelas").value;
+  if(!k) return toast("Pilih dulu kelas di kotak Kelas");
+  const ros=(window.SISWA||{})[k]||[];
+  const baris=ros.length
+    ? ros.map((nm,i)=>({a:i+1,nama:nm,r:DB.find(x=>x.key===k+"|"+(i+1))}))
+    : rekapData().map(r=>({a:r.absen,nama:r.nama,r}));
+  if(!baris.length) return toast("Belum ada data untuk kelas ini");
+  const bd="border:1px solid #333;padding:0 4px;font-size:10px;height:6mm";
+  const th="border:1px solid #333;background:#dcefe2;font-size:10px;padding:2px;text-align:center";
+  const nl=(r,p)=>r&&r[p]?metrik(p,r[p].kode).persen:null;
+  const pr=(r,p)=>r&&r[p]?metrik(p,r[p].kode).pred:"-";
+  const kd=(r,p)=>r&&r[p]?r[p].kode.map(i=>p+(i+1)).join(", "):"";
+  const rata=p=>{ const v=baris.map(x=>nl(x.r,p)).filter(v=>v!==null); return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length):"-"; };
+  const rows=baris.map(x=>`<tr style="break-inside:avoid"><td style="${bd};text-align:center">${x.a}</td><td style="${bd}">${esc(x.nama)}</td>
+    <td style="${bd};text-align:center;font-weight:bold">${nl(x.r,"W")??"-"}</td><td style="${bd}">${pr(x.r,"W")}</td>
+    <td style="${bd};text-align:center;font-weight:bold">${nl(x.r,"S")??"-"}</td><td style="${bd}">${pr(x.r,"S")}</td>
+    <td style="${bd}">${[kd(x.r,"W"),kd(x.r,"S")].filter(Boolean).join(", ")}</td></tr>`).join("");
+  const html=`<div>${mHead("LEGER NILAI PRAKTIK IBADAH &amp; WUDHU ISMUBA",esc(CONFIG.periode||""),true)}
+    <div style="font-size:11px;margin-bottom:6px">Kelas: <b>${esc(k)}</b> &nbsp;&nbsp; Wali Kelas: <b>${esc(waliOf(k))}</b> &nbsp;&nbsp; Jumlah siswa: ${baris.length}</div>
+    <table style="width:100%;border-collapse:collapse;table-layout:fixed">
+      <colgroup><col style="width:8mm"><col style="width:52mm"><col style="width:13mm"><col style="width:27mm"><col style="width:13mm"><col style="width:27mm"><col></colgroup>
+      <thead><tr><th rowspan="2" style="${th}">No</th><th rowspan="2" style="${th}">Nama Siswa</th><th colspan="2" style="${th}">Wudhu</th><th colspan="2" style="${th}">Shalat</th><th rowspan="2" style="${th}">Aspek yang masih kurang (kode)</th></tr>
+      <tr><th style="${th}">Nilai</th><th style="${th}">Predikat</th><th style="${th}">Nilai</th><th style="${th}">Predikat</th></tr></thead>
+      <tbody>${rows}
+      <tr><td colspan="2" style="${bd};text-align:right;font-weight:bold">Rata-rata kelas</td><td style="${bd};text-align:center;font-weight:bold">${rata("W")}</td><td style="${bd}"></td><td style="${bd};text-align:center;font-weight:bold">${rata("S")}</td><td colspan="2" style="${bd}"></td></tr></tbody></table>
+    <div style="font-size:9px;margin-top:4px;color:#444">Nilai = persentase aspek yang sudah baik. Predikat: Sangat Menguasai &ge; 90 | Menguasai 75-89 | Cukup 60-74 | Perlu Bimbingan &lt; 60. Kode: W1-W9 = aspek wudhu, S1-S10 = aspek shalat.</div>
+    <div style="margin-top:10px;font-size:12px;text-align:right">${CONFIG.kota}, ${fmtTgl(tglCetak())}</div>
+    ${ttdHTML(waliOf(k))}</div>`;
+  namaBerkas("Leger_Nilai_"+k);
+  cetakKertas(html,false);
+}
   const k=$("fKelas").value;
   if(!k) return toast("Pilih dulu kelas di kotak Kelas");
   const d=rekapData();
   if(!d.length) return toast("Belum ada data untuk kelas ini");
   $("cert").innerHTML=d.map((r,i)=>`<div style="${i<d.length-1?"page-break-after:always;break-after:page;":""}">${certHTML(r)}</div>`).join("");
+    namaBerkas("Lembar_Evaluasi_"+k);
   setTimeout(()=>window.print(),300);
 }
 /* ============ GRAFIK LAPORAN ============ */
