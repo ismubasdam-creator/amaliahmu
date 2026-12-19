@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AmaliahMu - Sistem Penilaian Praktik Ibadah & Wudhu ISMUBA</title>
+<title>AmaliahMu - Sistem Penilaian Praktik Shalat & Wudhu ISMUBA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#047857">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -642,7 +642,7 @@ function exportPdf(){
   const d=rekapData(); if(!d.length) return toast("Belum ada data untuk diunduh");
   const doc=new J.jsPDF({orientation:"landscape",unit:"mm",format:"a4"}), f=$("fKelas").value||"Semua Kelas";
   doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.text(CONFIG.sekolah,14,14);
-  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.text("Rekap Evaluasi Praktik Ibadah & Wudhu ISMUBA - "+f,14,20);
+  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.text("Rekap Evaluasi Praktik Shalat & Wudhu ISMUBA - "+f,14,20);
   doc.setFontSize(8); doc.text("Dicetak "+fmtTgl(today())+" oleh "+SESSION.name,14,25);
   doc.autoTable({startY:29,head:[["Kelas","Siswa","Wudhu dinilai","Shalat dinilai","Sangat Menguasai","Menguasai","Cukup","Perlu Bimbingan"]],body:ringkas(d).map(r=>r.map(String)),styles:{fontSize:8},headStyles:{fillColor:[4,120,87]}});
   const pc=(r,p)=>{ if(!r[p]) return "Belum dinilai"; const m=metrik(p,r[p].kode); return m.pred+" "+m.persen+"%\n("+r[p].penguji+")"; };
