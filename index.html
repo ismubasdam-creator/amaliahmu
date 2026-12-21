@@ -47,7 +47,7 @@
       <div class="w-full bg-white rounded-2xl border border-emerald-100 shadow-lg p-6 text-center">
         <img class="logo w-24 h-24 object-contain mx-auto" alt="Logo sekolah">
         <h1 class="text-2xl font-extrabold text-emerald-900 mt-2">AmaliahMu</h1>
-        <p class="text-xs text-emerald-700 mb-1">Penilaian Praktik Ibadah &amp; Wudhu ISMUBA</p>
+        <p class="text-xs text-emerald-700 mb-1">Penilaian Praktik Shalat &amp; Wudhu ISMUBA</p>
         <p class="text-xs text-emerald-700 mb-5">SD Muhammadiyah Al Mujahidin Wonosari</p>
         <form onsubmit="return doLogin(event)" class="space-y-3 text-left">
           <label class="text-sm block">Nama guru penguji
@@ -91,7 +91,7 @@
     <img class="logo w-20 h-20 object-contain" alt="Logo SD Muhammadiyah Al Mujahidin Wonosari">
     <div class="flex-1">
       <h1 class="text-2xl sm:text-3xl font-extrabold text-emerald-900 leading-tight">AmaliahMu</h1>
-      <p class="text-sm text-emerald-800">Sistem Penilaian Praktik Ibadah &amp; Wudhu ISMUBA</p>
+      <p class="text-sm text-emerald-800">Sistem Penilaian Praktik Shalat &amp; Wudhu ISMUBA</p>
       <p class="text-xs text-emerald-700/80">SD Muhammadiyah Al Mujahidin Wonosari</p>
     </div>
   </header>
@@ -729,7 +729,7 @@ function cetakLeger(){
     <td style="${bd};text-align:center;font-weight:bold">${nl(x.r,"W")??"-"}</td><td style="${bd}">${pr(x.r,"W")}</td>
     <td style="${bd};text-align:center;font-weight:bold">${nl(x.r,"S")??"-"}</td><td style="${bd}">${pr(x.r,"S")}</td>
     <td style="${bd}">${[kd(x.r,"W"),kd(x.r,"S")].filter(Boolean).join(", ")}</td></tr>`).join("");
-  const html=`<div>${mHead("LEGER NILAI PRAKTIK IBADAH &amp; WUDHU ISMUBA",esc(CONFIG.periode||""),true)}
+  const html=`<div>${mHead("LEGER NILAI PRAKTIK SHALAT &amp; WUDHU ISMUBA",esc(CONFIG.periode||""),true)}
     <div style="font-size:11px;margin-bottom:6px">Kelas: <b>${esc(k)}</b> &nbsp;&nbsp; Wali Kelas: <b>${esc(waliOf(k))}</b> &nbsp;&nbsp; Jumlah siswa: ${baris.length}</div>
     <table style="width:100%;border-collapse:collapse;table-layout:fixed">
       <colgroup><col style="width:8mm"><col style="width:52mm"><col style="width:13mm"><col style="width:27mm"><col style="width:13mm"><col style="width:27mm"><col></colgroup>
@@ -844,7 +844,7 @@ function cetakGrafik(){
       <div style="flex:1;text-align:center">
         <div style="font-size:17px;font-weight:bold;color:#166534">${CONFIG.sekolah}</div>
         <div style="font-size:11px">${CONFIG.alamat}</div></div><div style="width:64px"></div></div>
-    <div style="text-align:center;font-size:15px;font-weight:bold;margin-bottom:8px">LAPORAN GRAFIK HASIL PENILAIAN PRAKTIK IBADAH &amp; WUDHU ISMUBA</div>
+    <div style="text-align:center;font-size:15px;font-weight:bold;margin-bottom:8px">LAPORAN GRAFIK HASIL PENILAIAN PRAKTIK SHALAT &amp; WUDHU ISMUBA</div>
     ${grafikHTML()}
     <div style="font-size:11px;text-align:right;margin-top:8px">${CONFIG.kota}, ${fmtTgl(today())}</div></div>`;
   setTimeout(()=>window.print(),150);
