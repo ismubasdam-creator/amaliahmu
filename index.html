@@ -172,7 +172,9 @@
       <label class="text-sm">Tanggal pada lembar cetak
         <input id="fTglCetak" type="date" value="2026-12-18" class="mt-1 block rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2"></label>
       <label class="text-sm">Nama Wali Kelas (tanda tangan)
-        <input id="fWali" type="text" disabled placeholder="Pilih kelas dulu" oninput="simpanWali()" class="mt-1 block w-64 rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2"></label>
+              <label class="text-sm">Nama Wali Kelas (tanda tangan)
+        <select id="fWaliSel" disabled onchange="ubahWali()" class="mt-1 block w-64 rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2"></select>
+        <input id="fWali" type="text" placeholder="Tulis nama lengkap beserta gelar" oninput="simpanWali()" class="hidden mt-2 block w-64 rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2"></label>
       <button onclick="cetakKelas()" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600">🖨 Cetak Lembar Evaluasi 1 Kelas</button>
       <button onclick="cetakLeger()" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600">📋 Cetak Leger Nilai Kelas</button>
     </div>
@@ -287,6 +289,7 @@
 
 <div id="cert"></div>
 <script src="siswa.js"></script>
+  <script src="guru.js"></script>
   <script src="ttd.js"></script>
 <script>
 /* ============ PENGATURAN ============ */
@@ -653,8 +656,23 @@ function exportPdf(){
 }
 /* ============ LEMBAR HASIL EVALUASI (CETAK) ============ */
 const tglCetak = () => { const e=$("fTglCetak"); return (e&&e.value)||"2026-12-18"; };
-  function waliOf(k){ return ls.get("amaliahmu_wali|"+k) || (SESSION?SESSION.name:""); }
-function isiWali(){ const k=$("fKelas").value; $("fWali").value=k?waliOf(k):""; $("fWali").disabled=!k; }
+  const intiNama = s => String(s||"").split(",")[0].replace(/\s+[SM]\.\s?[A-Za-z].*$/,"").toLowerCase().replace(/[^a-z]/g,"");
+const cocokGuru = n => { const t=intiNama(n); return t ? ((window.GURU||[]).find(g=>intiNama(g)===t)||"") : ""; };
+function waliOf(k){ return ls.get("amaliahmu_wali|"+k) || cocokGuru(SESSION?SESSION.name:"") || (SESSION?SESSION.name:""); }
+function isiWali(){
+  const k=$("fKelas").value, sel=$("fWaliSel"), inp=$("fWali");
+  sel.innerHTML='<option value="">— Pilih wali kelas —</option>'+(window.GURU||[]).map(g=>`<option>${esc(g)}</option>`).join("")+'<option value="__lain__">✏ Nama lain (tulis sendiri)…</option>';
+  sel.disabled=!k; inp.classList.add("hidden"); inp.value="";
+  if(!k) return;
+  const v=waliOf(k), cocok=cocokGuru(v);
+  if(cocok){ sel.value=cocok; }
+  else if(v){ sel.value="__lain__"; inp.value=v; inp.classList.remove("hidden"); }
+}
+function ubahWali(){
+  const k=$("fKelas").value, sel=$("fWaliSel"), inp=$("fWali"); if(!k) return;
+  if(sel.value==="__lain__"){ inp.classList.remove("hidden"); inp.focus(); simpanWali(); return; }
+  inp.classList.add("hidden"); ls.set("amaliahmu_wali|"+k, sel.value);
+}
 function simpanWali(){ const k=$("fKelas").value; if(k) ls.set("amaliahmu_wali|"+k,$("fWali").value.trim()); }
   function partTable(p,rec){
   const d=rec[p], title=NAMA[p], tdS="border:1px solid #444;padding:2px 5px;font-size:10.5px";
