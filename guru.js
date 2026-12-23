@@ -35,7 +35,7 @@ window.GURU = [
  "Nor Kholida, S.Pd",
  "Nurul Aini Rakhmawati, S.Pd",
  "Nurul Arifiani, S.Pd",
- "Putri Yanulisa",
+ "Putri Yanulisa, S.Pd",
  "Rahma Istiningsih, S.Pd",
  "Retno Purwaningsih, S.Pd",
  "Rika Kartina Apriyani, S.Pd",
